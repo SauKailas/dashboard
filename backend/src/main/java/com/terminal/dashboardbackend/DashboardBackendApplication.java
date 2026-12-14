@@ -1,4 +1,4 @@
-package com.terminal.dashboard_backend;
+package com.terminal.dashboardbackend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
