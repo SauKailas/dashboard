@@ -1,7 +1,9 @@
 package com.terminal.dashboardbackend.integrations;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -50,5 +52,35 @@ public class FileSureMcaClient implements ApiProviderClient {
             long latency = System.currentTimeMillis() - start;
             return new ProbeResult(providerId(), "DOWN", latency, ex.getMessage(), Instant.now());
         }
+    }
+
+    @Cacheable("mcaCompany")
+    public String getCompanyMaster(String cin) {
+        return restClient.get()
+                .uri("/v1/companies/{cin}", cin)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @Cacheable("mcaCharges")
+    public String getCompanyCharges(String cin) {
+        return restClient.get()
+                .uri("/v1/companies/{cin}/charges", cin)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @Cacheable("mcaFilings")
+    public String getCompanyFilings(String cin) {
+        return restClient.get()
+                .uri("/v1/companies/{cin}/filings", cin)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
     }
 }

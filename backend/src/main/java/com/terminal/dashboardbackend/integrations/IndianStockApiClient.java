@@ -1,6 +1,8 @@
 package com.terminal.dashboardbackend.integrations;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -50,5 +52,35 @@ public class IndianStockApiClient implements ApiProviderClient {
             long latency = System.currentTimeMillis() - start;
             return new ProbeResult(providerId(), "DOWN", latency, ex.getMessage(), Instant.now());
         }
+    }
+
+    @Cacheable("marketStock")
+    public String getStockDetails(String name) {
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/stock").queryParam("name", name).build())
+                .header("X-Api-Key", apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @Cacheable("marketAnnouncements")
+    public String getRecentAnnouncements() {
+        return restClient.get()
+                .uri("/recent_announcements")
+                .header("X-Api-Key", apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @Cacheable("marketShockers")
+    public String getPriceShockers() {
+        return restClient.get()
+                .uri("/price_shockers")
+                .header("X-Api-Key", apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
     }
 }

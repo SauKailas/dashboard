@@ -1,6 +1,8 @@
 package com.terminal.dashboardbackend.integrations;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -48,5 +50,23 @@ public class FinEdgeClient implements ApiProviderClient {
             long latency = System.currentTimeMillis() - start;
             return new ProbeResult(providerId(), "DOWN", latency, ex.getMessage(), Instant.now());
         }
+    }
+
+    @Cacheable("finEdgeProfile")
+    public String getCompanyProfile(String symbol) {
+        return restClient.get()
+                .uri("/api/v1/company-profile/{symbol}?token={token}", symbol, apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
+    }
+
+    @Cacheable("finEdgeStatements")
+    public String getFinancialStatements(String symbol) {
+        return restClient.get()
+                .uri("/api/v1/company/{symbol}/financials?token={token}", symbol, apiKey)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(String.class);
     }
 }
